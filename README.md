@@ -1,7 +1,7 @@
 <!-- Built by profile/render.py. See profile/BUILD.md for editing instructions. -->
 
 <p align="center">
-<picture><source media="(max-width: 600px)" srcset="profile/cards/header-sm.svg"><img src="profile/cards/header.svg" width="100%" alt="Hi, I’m Nguyễn Hoàng Long (@belongkawaii), an IT student in Việt Nam. Itsuki Nakano in a pink postcard."></picture>
+<picture><source media="(max-width: 600px)" srcset="profile/cards/header-sm.svg"><img src="profile/cards/header.svg" width="100%" alt="Hi, I’m Nguyễn Hoàng Long (@belongkawaii), an IT in Việt Nam. Itsuki Nakano in a pink postcard."></picture>
 </p>
 
 <p align="center">
