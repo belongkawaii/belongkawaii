@@ -1,63 +1,58 @@
-# Hi there, I'm Nguyen Hoang Long 👋
+<!-- Built by profile/render.py. See profile/BUILD.md for editing instructions. -->
 
-### 💻 IT Student | Aspiring Software Developer
+<p align="center">
+<picture><source media="(max-width: 600px)" srcset="profile/cards/header-sm.svg"><img src="profile/cards/header.svg" width="100%" alt="Nguyễn Hoàng Long (@belongkawaii) · IT student in Việt Nam. Animated portrait of Itsuki Nakano."></picture>
+</p>
 
-I'm an Information Technology student passionate about building software, solving problems, and continuously learning new technologies.
+<p align="center">
+<picture><source media="(max-width: 600px)" srcset="profile/cards/intro-sm.svg"><img src="profile/cards/intro.svg" width="100%" alt="I build web apps with React and Laravel. My latest Python project uses CLIP to spot objects and relationships in classroom videos."></picture>
+</p>
 
-- 🎓 Currently studying Information Technology
-- 🌱 Learning **[React, PHP, Python, or your current technologies]**
-- 🔭 Working on personal and academic projects
-- 🎯 Goal: Become a professional software developer
-- 📫 Contact: [binlun291006@gmail.com](mailto:binlun291006@gmail.com)
+<p align="center">
+<picture><source media="(max-width: 600px)" srcset="profile/cards/about-sm.svg"><img src="profile/cards/about.svg" width="100%" alt="Project history. Dec 2026 – Simulated FCFS and Round Robin scheduling in React. Nov 2026 – Matched 31 concepts to classroom videos with CLIP. Jun 2026 – Built the Laravel API for Shopmee. Dec 2025 – Mapped flight routes with Dijkstra’s algorithm. Apr 2025 – Joined GitHub."></picture>
+</p>
 
----
+<p align="center">
+<picture><source media="(max-width: 600px)" srcset="profile/cards/stack-sm.svg"><img src="profile/cards/stack.svg" width="100%" alt="Tech stack · JavaScript, TypeScript, React, Vite, HTML5, CSS3, Expo, Python, PHP, Laravel, Swagger, .NET, Docker, NGINX, Git, GitHub"></picture>
+</p>
 
-## 🛠️ Tech Stack
+<p align="center">
+<a href="https://github.com/belongkawaii/Shopmee"><picture><source media="(max-width: 600px)" srcset="profile/cards/featured-sm.svg"><img src="profile/cards/featured.svg" width="100%" alt="Shopmee. Buyers, sellers and admins use a React storefront connected to a Laravel 12 API. The API handles products, carts, orders, payments and reviews. Checkout runs in a database transaction."></picture></a>
+</p>
 
-**Languages**
+<p align="center">
+<a href="https://github.com/belongkawaii/Shopmee/blob/main/app/Services/OrderService.php"><picture><source media="(max-width: 600px)" srcset="profile/cards/checkout-sm.svg"><img src="profile/cards/checkout.svg" width="100%" alt="Shopmee checkout. Select two of three items at checkout. The third stays in the cart for later. Each order item stores its unit price. A later price change leaves the receipt intact. If a database write fails, Laravel rolls back the order, stock updates and cart changes."></picture></a>
+</p>
 
-![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
-![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
-![PHP](https://img.shields.io/badge/PHP-777BB4?style=for-the-badge&logo=php&logoColor=white)
+<p align="center">
+<a href="https://github.com/belongkawaii?tab=overview"><picture><source media="(max-width: 600px)" srcset="profile/cards/stats-sm.svg"><img src="profile/cards/stats.svg" width="49%" alt="Public GitHub activity · 118 Commits, 10 PRs, 4 Issues, 5 Stars, 13 Repos"></picture></a>
+<a href="https://github.com/belongkawaii?tab=repositories"><picture><source media="(max-width: 600px)" srcset="profile/cards/languages-sm.svg"><img src="profile/cards/languages.svg" width="49%" alt="Languages in public projects by bytes. HTML 67%. PHP 10%. JavaScript 7%. C# 6%. Python 4%. CSS 3%. Other 3%."></picture></a>
+</p>
 
-**Tools & Technologies**
+<p align="center">
+<a href="https://github.com/belongkawaii?tab=overview"><picture><source media="(max-width: 600px)" srcset="profile/cards/calendar-sm.svg"><img src="profile/cards/calendar.svg" width="100%" alt="21 Dec 2025 – 23 Dec 2026. 96 contributions on 35 days. Longest streak of 4 days."></picture></a>
+</p>
 
-![Git](https://img.shields.io/badge/Git-F05032?style=for-the-badge&logo=git&logoColor=white)
-![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white)
-![VS Code](https://img.shields.io/badge/VS_Code-007ACC?style=for-the-badge&logo=visualstudiocode&logoColor=white)
+<p align="center">
+<picture><source media="(max-width: 600px)" srcset="profile/cards/projects-sm.svg"><img src="profile/cards/projects.svg" width="100%" alt="Selected projects"></picture>
+</p>
 
----
+<p align="center">
+<a href="https://github.com/belongkawaii/ShopmeeUI"><picture><source media="(max-width: 600px)" srcset="profile/cards/project-1-sm.svg"><img src="profile/cards/project-1.svg" width="49%" alt="Shopmee UI · A React storefront with a shopping cart, order history and seller dashboards. JavaScript, React."></picture></a>
+<a href="https://github.com/belongkawaii/OperatingSystemHCMUE"><picture><source media="(max-width: 600px)" srcset="profile/cards/project-2-sm.svg"><img src="profile/cards/project-2.svg" width="49%" alt="CPU scheduling · Compare FCFS and Round Robin, then follow each process on a Gantt chart. JavaScript, Vite."></picture></a>
+</p>
 
-## 🚀 Featured Projects
+<p align="center">
+<a href="https://github.com/belongkawaii/Stage2B-xAiForBehavior-2627"><picture><source media="(max-width: 600px)" srcset="profile/cards/project-3-sm.svg"><img src="profile/cards/project-3.svg" width="49%" alt="Classroom video AI · Match 31 object and relation concepts to 350 classroom clips using CLIP. Python, VideoMAE."></picture></a>
+<a href="https://github.com/belongkawaii/Flight-Dijkstra"><picture><source media="(max-width: 600px)" srcset="profile/cards/project-4-sm.svg"><img src="profile/cards/project-4.svg" width="49%" alt="Flight routes · Find the shortest route between cities with Dijkstra’s algorithm. C#, WinForms."></picture></a>
+</p>
 
-### 1. Shopmee
-An e-commerce platform that lets users buy and sell with each other
+<p align="center">
+<a href="https://github.com/belongkawaii"><picture><source media="(max-width: 600px)" srcset="profile/cards/link-github-sm.svg"><img src="profile/cards/link-github.svg" width="32%" alt="GitHub"></picture></a>
+<a href="https://github.com/belongkawaii?tab=repositories"><picture><source media="(max-width: 600px)" srcset="profile/cards/link-git-sm.svg"><img src="profile/cards/link-git.svg" width="32%" alt="Repositories"></picture></a>
+<a href="mailto:binlun291006@gmail.com"><picture><source media="(max-width: 600px)" srcset="profile/cards/link-gmail-sm.svg"><img src="profile/cards/link-gmail.svg" width="32%" alt="Email"></picture></a>
+</p>
 
-- **Tech Stack:** [Technologies used]
-- **Key Features:** [Feature 1, Feature 2, Feature 3]
-- **Repository:** [Project link]
-
-### 2. [Project Name]
-A brief description of another project you have developed.
-
-- **Tech Stack:** [Technologies used]
-- **What I Learned:** [Skills or concepts learned]
-- **Repository:** [Project link]
-
----
-
-## 📊 GitHub Overview
-
-![GitHub Stats](https://github-readme-stats.vercel.app/api?username=YOUR_USERNAME&show_icons=true&theme=tokyonight&hide_border=true)
-
-![Top Languages](https://github-readme-stats.vercel.app/api/top-langs/?username=YOUR_USERNAME&layout=compact&theme=tokyonight&hide_border=true)
-
----
-
-## 🤝 Connect With Me
-
-[![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/YOUR_USERNAME)
-
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](YOUR_LINKEDIN_URL)
-
-Thanks for visiting my profile! ⭐
+<p align="center">
+<picture><source media="(max-width: 600px)" srcset="profile/cards/footer-sm.svg"><img src="profile/cards/footer.svg" width="100%" alt="Thanks for visiting!"></picture>
+</p>
