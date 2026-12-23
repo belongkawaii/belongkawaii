@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffdfeb">
+<title>Nguyễn Hoàng Long · @belongkawaii</title>
+<style>
+  * { box-sizing: border-box }
+  :root { color-scheme: light; --gap: 14px; --radius: 18px }
+  body {
+    margin: 0;
+    background: radial-gradient(#e8789a26 1px, transparent 1px) 0 0 / 19px 19px,
+                linear-gradient(135deg,#fff5f6,#ffdeea);
+    color: #542031;
+    font: 16px/1.4 system-ui, sans-serif;
+  }
+  main { max-width: 862px; margin: auto; padding: 20px 16px 32px }
+  .row { display: flex; gap: var(--gap); margin-top: var(--gap) }
+  .row:first-child { margin-top: 0 }
+  .row > * {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    border-radius: var(--radius);
+    box-shadow: 0 3px 10px #9a15350c;
+    transition: box-shadow .24s, transform .25s ease-out;
+  }
+  img, picture { width: 100%; display: block; height: auto }
+  a { color: inherit; text-decoration: none }
+  a:focus-visible { outline: 3px solid #b60c3d; outline-offset: 3px }
+  .row > *::after {
+    content: "";
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    opacity: 0;
+    transition: opacity .26s;
+    background: radial-gradient(ellipse 145px 110px at var(--x,50%) var(--y,50%), #ffffff47, transparent);
+  }
+  @media (max-width: 600px) {
+    :root { --gap: 10px; --radius: 14px }
+    main { padding: 12px 10px 20px }
+  }
+  @media (prefers-color-scheme: dark) {
+    body { background: radial-gradient(#ff95b115 1px, transparent 1px) 0 0 / 19px 19px, #210e18 }
+    a:focus-visible { outline-color: #ffb0c6 }
+  }
+  @media (hover:hover) and (pointer:fine) {
+    .row > :hover, a:focus-visible { z-index: 1; box-shadow: 0 12px 26px #b51d4933, 0 0 0 2px #ff96b0 }
+    /* Keep the raised card under the pointer when entering at the bottom edge. */
+    .row > :hover::before { content: ""; position: absolute; inset: 100% 0 -7px }
+    .row > :hover::after { opacity: 1 }
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    .pending:not(:focus-within) { opacity: .15 }
+    .arrive { animation: arrive .62s cubic-bezier(.17,.78,.31,1) backwards }
+    @keyframes arrive { from { opacity: .15; transform: translateY(30px) } }
+    @media (hover:hover) and (pointer:fine) {
+      .row > :hover, a:focus-visible {
+        transform: perspective(1150px) translateY(-5px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));
+      }
+    }
+    .row > a:active { transform: scale(.98); transition-duration: .1s }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    .row > * { transition: none }
+    .row > *::after { display: none }
+  }
+</style>
+</head>
+<body>
+<main aria-label="Nguyễn Hoàng Long's GitHub profile">
+<!-- Built by profile/render.py. See profile/BUILD.md for editing instructions. -->
+
+<div class="row">
+<picture><source media="(max-width: 600px)" srcset="profile/cards/header-sm.svg"><img src="profile/cards/header.svg" width="100%" alt="Hi, I’m Nguyễn Hoàng Long (@belongkawaii), an IT student in Việt Nam. Itsuki Nakano in a pink postcard."></picture>
+</div>
+
+<div class="row">
+<picture><source media="(max-width: 600px)" srcset="profile/cards/intro-sm.svg"><img src="profile/cards/intro.svg" width="100%" alt="I build web apps with React and Laravel. In my latest Python project, I use CLIP to identify objects and relationships in classroom videos."></picture>
+</div>
+
+<div class="row">
+<picture><source media="(max-width: 600px)" srcset="profile/cards/about-sm.svg"><img src="profile/cards/about.svg" width="100%" alt="My journey. Dec 2026 – Simulated FCFS and Round Robin scheduling in React. Nov 2026 – Matched 31 concepts to classroom videos with CLIP. Jun 2026 – Built the Laravel API for Shopmee. Dec 2025 – Mapped flight routes with Dijkstra’s algorithm. Apr 2025 – Joined GitHub"></picture>
+</div>
+
+<div class="row">
+<picture><source media="(max-width: 600px)" srcset="profile/cards/stack-sm.svg"><img src="profile/cards/stack.svg" width="100%" alt="Tech stack · JavaScript, TypeScript, React, Vite, HTML5, CSS3, Expo, Python, PHP, Laravel, Swagger, .NET, Docker, NGINX, Git, GitHub"></picture>
+</div>
+
+<div class="row">
+<a href="https://github.com/belongkawaii/Shopmee" title="Open the Shopmee API on GitHub"><picture><source media="(max-width: 600px)" srcset="profile/cards/featured-sm.svg"><img src="profile/cards/featured.svg" width="100%" alt="Shopmee. Buyers, sellers and admins use a React storefront connected to a Laravel 12 API. The API handles products, carts, orders, payments and reviews. Checkout runs in a database transaction."></picture></a>
+</div>
+
+<div class="row">
+<a href="https://github.com/belongkawaii/Shopmee/blob/main/app/Services/OrderService.php" title="Read the checkout code in OrderService.php"><picture><source media="(max-width: 600px)" srcset="profile/cards/checkout-sm.svg"><img src="profile/cards/checkout.svg" width="100%" alt="Shopmee checkout. Buy two of three items and the third stays in the cart for later. Each order item records its unit price, so a later change leaves the receipt intact. If a write fails, Laravel rolls back the order, stock updates and cart changes."></picture></a>
+</div>
+
+<div class="row">
+<a href="https://github.com/belongkawaii?tab=overview" title="See my GitHub overview"><picture><source media="(max-width: 600px)" srcset="profile/cards/stats-sm.svg"><img src="profile/cards/stats.svg" width="49%" alt="Public GitHub activity · 118 Commits, 10 PRs, 4 Issues, 5 Stars, 13 Repos"></picture></a>
+<a href="https://github.com/belongkawaii?tab=repositories" title="Browse my repositories"><picture><source media="(max-width: 600px)" srcset="profile/cards/languages-sm.svg"><img src="profile/cards/languages.svg" width="49%" alt="Languages in public projects by bytes. HTML 67%. PHP 10%. JavaScript 7%. C# 6%. Python 4%. CSS 3%. Other 3%."></picture></a>
+</div>
+
+<div class="row">
+<a href="https://github.com/belongkawaii?tab=overview" title="View my contribution history"><picture><source media="(max-width: 600px)" srcset="profile/cards/calendar-sm.svg"><img src="profile/cards/calendar.svg" width="100%" alt="21 Dec 2025 – 23 Dec 2026. 96 contributions on 35 days. Longest streak of 4 days."></picture></a>
+</div>
+
+<div class="row">
+<picture><source media="(max-width: 600px)" srcset="profile/cards/projects-sm.svg"><img src="profile/cards/projects.svg" width="100%" alt="Selected projects"></picture>
+</div>
+
+<div class="row">
+<a href="https://github.com/belongkawaii/ShopmeeUI" title="Open Shopmee UI on GitHub"><picture><source media="(max-width: 600px)" srcset="profile/cards/project-1-sm.svg"><img src="profile/cards/project-1.svg" width="49%" alt="Shopmee UI · A React storefront with a shopping cart, order history and seller dashboards. JavaScript, React."></picture></a>
+<a href="https://github.com/belongkawaii/OperatingSystemHCMUE" title="Open CPU scheduling on GitHub"><picture><source media="(max-width: 600px)" srcset="profile/cards/project-2-sm.svg"><img src="profile/cards/project-2.svg" width="49%" alt="CPU scheduling · Compare FCFS and Round Robin, then follow each process on a Gantt chart. JavaScript, Vite."></picture></a>
+</div>
+
+<div class="row">
+<a href="https://github.com/belongkawaii/Stage2B-xAiForBehavior-2627" title="Open Classroom video AI on GitHub"><picture><source media="(max-width: 600px)" srcset="profile/cards/project-3-sm.svg"><img src="profile/cards/project-3.svg" width="49%" alt="Classroom video AI · Match 31 object and relation concepts to 350 classroom clips using CLIP. Python, VideoMAE."></picture></a>
+<a href="https://github.com/belongkawaii/Flight-Dijkstra" title="Open Flight routes on GitHub"><picture><source media="(max-width: 600px)" srcset="profile/cards/project-4-sm.svg"><img src="profile/cards/project-4.svg" width="49%" alt="Flight routes · Find the shortest route between cities with Dijkstra’s algorithm. C#, WinForms."></picture></a>
+</div>
+
+<div class="row">
+<a href="https://github.com/belongkawaii" title="Visit @belongkawaii"><picture><source media="(max-width: 600px)" srcset="profile/cards/link-github-sm.svg"><img src="profile/cards/link-github.svg" width="32%" alt="GitHub"></picture></a>
+<a href="https://github.com/belongkawaii?tab=repositories" title="Browse all repositories"><picture><source media="(max-width: 600px)" srcset="profile/cards/link-git-sm.svg"><img src="profile/cards/link-git.svg" width="32%" alt="Repositories"></picture></a>
+<a href="mailto:binlun291006@gmail.com" title="Email Long"><picture><source media="(max-width: 600px)" srcset="profile/cards/link-gmail-sm.svg"><img src="profile/cards/link-gmail.svg" width="32%" alt="Email"></picture></a>
+</div>
+
+<div class="row">
+<picture><source media="(max-width: 600px)" srcset="profile/cards/footer-sm.svg"><img src="profile/cards/footer.svg" width="100%" alt="Thanks for visiting!"></picture>
+</div>
+
+</main>
+<script>
+  // The page is readable before JavaScript runs and when motion is disabled.
+  const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+  const mouse = matchMedia('(hover: hover) and (pointer: fine)');
+  // Wait for the responsive images to establish the height of every row.
+  window.addEventListener('load', () => {
+    if (!motion.matches || !('IntersectionObserver' in window)) return;
+    const observer = new IntersectionObserver(entries => {
+      for (const {target, isIntersecting} of entries) {
+        if (!isIntersecting) continue;
+        observer.unobserve(target);
+        target.classList.remove('pending');
+        if (motion.matches) target.classList.add('arrive');
+      }
+    }, { threshold: 0.03 });
+    for (const row of document.querySelectorAll('.row:not(:first-child)')) {
+      if (row.getBoundingClientRect().top < innerHeight) continue;
+      row.classList.add('pending');
+      observer.observe(row);
+    }
+  }, { once: true });
+
+  for (const card of document.querySelectorAll('.row > *')) {
+    card.addEventListener('pointermove', event => {
+      if (!motion.matches || !mouse.matches || event.pointerType === 'touch') return;
+      const box = card.getBoundingClientRect();
+      const x = (event.clientX - box.left) / box.width;
+      const y = (event.clientY - box.top) / box.height;
+      card.style.setProperty('--x', x * 100 + '%');
+      card.style.setProperty('--y', y * 100 + '%');
+      card.style.setProperty('--rx', (0.5 - y) * 4 + 'deg');
+      card.style.setProperty('--ry', (x - 0.5) * 3 + 'deg');
+    });
+    card.addEventListener('pointerleave', () => {
+      for (const key of ['--x', '--y', '--rx', '--ry']) card.style.removeProperty(key);
+    });
+  }
+</script>
+</body>
+</html>

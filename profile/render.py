@@ -5,9 +5,9 @@ from datetime import date, timedelta
 
 from activity import USER, load
 from theme import (
-    ALT, CARDS, INK, LINE, MARKUP, MUTED, PAPER, PINK, RED, ROOT, WINE,
+    ALT, CARDS, INK, LINE, MUTED, PAPER, PINK, RED, WINE,
     card, center, circle, encoded, envelope, flower, group, heading, heart, icon,
-    img, path, petal, rect, reveal, row, sparkle, star, txt,
+    img, motion, path, petal, rect, reveal, row, sparkle, star, txt, wipe, write_pages,
 )
 
 URL = f"https://github.com/{USER}"
@@ -23,7 +23,7 @@ def portrait():
               f'<image x="15" y="-17" width="346" height="615" clip-path="url(#photo)" '
               f'preserveAspectRatio="xMidYMid slice" xlink:href="data:image/gif;base64,{encoded("itsuki.gif")}"/>')
     frame += path("M78 384Q120 379 162 384M214 384Q256 379 298 384", stroke=LINE, w=3)
-    frame += heart(188,382,.8)
+    frame += motion(heart(188,382,.8),"pulse",1.25)
     tape = rect(-74,-21,148,42,"#ed3458",2,'opacity=".92"') + rect(-74,-21,148,42,"url(#dots)")
     frame += group(181,1,tape,1,-9)
     frame += star(-7,292,1.31,-19) + star(32,335,.81,12)
@@ -34,7 +34,7 @@ def portrait():
 
 def header():
     alt = "Hi, I’m Nguyễn Hoàng Long (@belongkawaii), an IT student in Việt Nam. Itsuki Nakano in a pink postcard."
-    photo = portrait()
+    photo = motion(portrait(),"photo")
     # Plaid stationery, a sweep of red ribbon and the two stars from Itsuki's hair clips.
     ribbon = path("M-30 408C245 620 630 488 813 331S1129 205 1240 -55V550H-30Z","url(#red)")
     ribbon += path("M-30 408C245 620 630 488 813 331S1129 205 1240 -55V550H-30Z","url(#dots)")
@@ -46,15 +46,19 @@ def header():
                     'class="script" stroke="#ec8ba3" stroke-width="16"')
     script += center(0,0,label,108,"url(#red)",400,
                      'class="script" stroke="#fffaf5" stroke-width="16"')
-    script += path("M-255 66Q-149 43 -15 61M-221 77Q-175 69 -130 70",stroke="#f8466b",w=6)
+    script = wipe(script,-380,-171,760,300,.08)
+    pen = 'class="pen" pathLength="100"'
+    script += path("M-255 66Q-149 43 -15 61M-221 77Q-175 69 -130 70",stroke="#f8466b",w=6,extra=pen)
     script += path("M151 82C216 70 251 77 270 95C309 57 271 56 270 75C253 51 238 88 283 94",
-                   stroke="#db1944",w=4)
+                   stroke="#db1944",w=4,extra=pen)
     handle = icon("github",0,0,32,WINE) + txt(27,8,"@belongkawaii",26,WINE,900)
     name = center(0,0,"Nguyễn Hoàng Long",39,INK,1000)
     name += center(0,44,"IT student in Việt Nam",27,MUTED,750)
+    name = reveal(name,.53)
+    handle = reveal(handle,.13)
     body = ribbon + group(754,28,photo,1,6)
     body += group(245,72,handle) + group(367,213,script,1,-5) + group(366,350,name)
-    body += star(637,57,.8,13) + star(673,76,.45,-10)
+    body += motion(star(637,57,.8,13),"pop",.73) + motion(star(673,76,.45,-10),"pop",.85)
     body += flower(56,53,1.3,"#fb6a8d",-10) + flower(93,32,.74,RED,18)
     body += flower(1149,421,1.2,"#ff98b4",17) + flower(1111,450,.7,PAPER,-6)
     body += heart(642,371,.78,RED,21,PAPER) + heart(1152,189,1.23,"#ff90ab",15,PAPER)
@@ -88,13 +92,13 @@ def bio():
         h = 102+len(lines)*33
         body = heading("About me")
         for i, line in enumerate(lines):
-            body += txt(38,96+i*33,line,23)
+            body += reveal(txt(38,96+i*33,line,23),.14+.1*i)
         if mobile:
             body += heart(547,43,1.15,RED,14,PAPER) + sparkle(508,42,.85,RED)
         else:
             body += path("M902 114C963 162 1029 76 981 65C931 54 994 145 1058 97",stroke=RED,
                          w=2.5,extra='stroke-dasharray="6 8"')
-            body += envelope(1091,82,.89,10) + star(1009,48,.56,-12) + sparkle(1166,51,1)
+            body += motion(envelope(1091,82,.89,10),"drift") + star(1009,48,.56,-12) + sparkle(1166,51,1)
         card("intro"+suffix,h,intro,body,w)
         body = heading("My journey")
         y = 111
@@ -103,10 +107,11 @@ def bio():
             step = len(desc)*30 + 21
             if i != len(log)-1:
                 body += path(f"M52 {y-7}v{step}",stroke=LINE,w=4,extra='stroke-dasharray="5 7"')
-            body += heart(52,y-8,.86,RED,0,PAPER) if not i else circle(52,y-7,8,RED,'stroke="white" stroke-width="3"')
-            body += txt(82,y,when,21,RED,950)
+            item = heart(52,y-8,.86,RED,0,PAPER) if not i else circle(52,y-7,8,RED,'stroke="white" stroke-width="3"')
+            item += txt(82,y,when,21,RED,950)
             for j, line in enumerate(desc):
-                body += txt(204 if mobile else 248,y+j*30,line,21 if mobile else 23)
+                item += txt(204 if mobile else 248,y+j*30,line,21 if mobile else 23)
+            body += reveal(item,.1+.115*i)
             y += step
         if not mobile:
             body += path("M868 356Q1176 189 1248 289V400H868Z",PINK)
@@ -136,7 +141,7 @@ def stack():
             tile = rect(x+6,y+4,step-12,112,"#f6afc1",19)
             tile += rect(x+6,y,step-12,112,PAPER,19)
             tile += icon(slug,cx,y+41,44,RED if i%3 else WINE) + center(cx,y+93,label,19,INK,850)
-            body += reveal(tile,.025*i)
+            body += reveal(motion(tile,"wave",2.4+.115*i),.08+.044*i)
         card("stack"+suffix,100+125*(16//cols),"Tech stack · "+", ".join(v for _,v in STACK),body,w)
     row(img("stack"))
 
@@ -203,7 +208,7 @@ def shopmee():
             box += center(x+29,y+34,i+1,19,WINE,950) + txt(x+56,y+34,label,19,INK,800)
             body += reveal(box,.12*i)
         card("featured"+suffix,bottom+(166 if suffix else 102),alt,body,w)
-    row(img("featured",url=URL+"/Shopmee"))
+    row(img("featured",url=URL+"/Shopmee",hint="Open the Shopmee API on GitHub"))
 
 
 def details():
@@ -222,7 +227,7 @@ def details():
             lines = textwrap.wrap(copy,40 if suffix else 30)
             h = 65+len(lines)*28 if suffix else 262
             body += rect(x,y,536 if suffix else 372,h,PAPER,20)
-            body += symbol(slug,x+48,y+43,.72)
+            body += motion(symbol(slug,x+48,y+43,.72),"pop",.15+.12*i)
             tx,ty = (x+92,y+39) if suffix else (x+24,y+106)
             body += txt(tx,ty,title,24,WINE,950)
             for j,line in enumerate(lines):
@@ -231,7 +236,8 @@ def details():
                 y += h+14
         alt = "Shopmee checkout. " + " ".join(c[2] for c in choices)
         card("checkout"+suffix,y+18 if suffix else 374,alt,body,w)
-    row(img("checkout",url=URL+"/Shopmee/blob/main/app/Services/OrderService.php"))
+    row(img("checkout",url=URL+"/Shopmee/blob/main/app/Services/OrderService.php",
+            hint="Read the checkout code in OrderService.php"))
 
 
 def metrics(data):
@@ -243,14 +249,15 @@ def metrics(data):
             for i,(key,n) in enumerate(stats.items()):
                 y = 66+i*51
                 body += rect(16,y,260,43,PAPER,13)
-                body += txt(31,y+29,key,21) + txt(260,y+29,n,23,RED,1000,"end")
+                body += reveal(txt(31,y+29,key,21) + txt(260,y+29,n,23,RED,1000,"end"),.12+i*.08)
         else:
             body = heading("GitHub stats",30)
             for i,(key,n) in enumerate(stats.items()):
                 x = 27+i*107
                 h = 162*n/max(max(stats.values()),1)
                 body += rect(x+26,118,54,162,"#fff7f8",24)
-                body += rect(x+26,280-h,54,h,"url(#red)",min(24,h/2))
+                bar = rect(x+26,280-h,54,h,"url(#red)",min(24,h/2))
+                body += motion(bar,"grow",.14+.085*i)
                 body += center(x+53,104,n,26,RED,1000)
                 body += center(x+53,316,key,20,INK,800)
         card("stats"+suffix,336 if suffix else 346,alt,body,w)
@@ -268,25 +275,29 @@ def metrics(data):
     body += txt(556,52,"by code size",18,MUTED,700,"end")
     small = txt(20,42,"Languages",25,WINE,950)
     alt = "Languages in public projects by bytes. "
+    arcs, strip = "", ""
     index = 0
     for i,((lang,_),count) in enumerate(zip(langs,counts)):
         color = palette[i]
         if count:
-            body += circle(151,201,88,"none",f'pathLength="100" stroke="{color}" stroke-width="40" '
+            arcs += circle(151,201,88,"none",f'pathLength="100" stroke="{color}" stroke-width="40" '
                            f'stroke-dasharray="{count-.34:g} {100-count+.34:g}" stroke-dashoffset="-{index}" '
                            'transform="rotate(-90 151 201)"')
         y = 104+34*i
         body += circle(303,y-7,8,color) + txt(323,y,lang,20)
         body += txt(550,y,f"{count}%",19,WINE,850,"end")
-        small += rect(20+index*2.52,64,count*2.52,17,color,2)
+        strip += rect(20+index*2.52,64,count*2.52,17,color,2)
         small += circle(26,106+33*i,7,color) + txt(44,113+33*i,lang,20)
         small += txt(272,113+33*i,f"{count}%",20,WINE,850,"end")
         alt += f"{lang} {count}%. "
         index += count
+    body += motion(arcs,"ring",.14)
+    small += wipe(strip,18,61,256,24,.16)
     body += center(151,202,str(counts[0])+"%",33,WINE,1000) + center(151,230,langs[0][0],17,MUTED)
     card("languages",346,alt.strip(),body,588)
     card("languages-sm",336,alt.strip(),small,292)
-    row(img("stats","49%",URL+"?tab=overview"),img("languages","49%",URL+"?tab=repositories"))
+    row(img("stats","49%",URL+"?tab=overview","See my GitHub overview"),
+        img("languages","49%",URL+"?tab=repositories","Browse my repositories"))
 
 
 def heatmap(data):
@@ -307,6 +318,7 @@ def heatmap(data):
         body += txt(w-30, 49, period, 17 if mobile else 19, MUTED, 500, "end")
         step = 540/53 if mobile else 15
         grid_y = 100 if mobile else 108
+        grid = ""
         last_label = -90
         for d, count in sorted(days.items()):
             column, dow = divmod((d-origin).days, 7)
@@ -315,7 +327,8 @@ def heatmap(data):
                 body += txt(x, grid_y-12, d.strftime("%b"), 13 if mobile else 15, MUTED)
                 last_label = x
             color = HEAT[min(5, count)]
-            body += rect(x,grid_y+dow*step,step-2,step-2,color,step*.28)
+            grid += rect(x,grid_y+dow*step,step-2,step-2,color,step*.28)
+        body += wipe(grid,28,grid_y-2,step*53+4,step*7+4,.19)
         for i, (value, label) in enumerate(summary):
             if mobile:
                 body += center(120+i*180, 209, value, 30, RED, 1000)
@@ -324,7 +337,7 @@ def heatmap(data):
                 body += txt(879, 104+i*53, value, 31, RED, 1000)
                 body += txt(960, 102+i*53, label, 21)
         card("calendar-sm" if mobile else "calendar", 266 if mobile else 247, alt, body, w)
-    row(img("calendar", url=URL+"?tab=overview"))
+    row(img("calendar", url=URL+"?tab=overview", hint="View my contribution history"))
 
 
 PROJECTS = [
@@ -351,17 +364,18 @@ def projects():
         key = f"project-{i+1}"
         body = circle(60,58,36,PAPER) + symbol(slug,60,58,.7)
         body += txt(115,68,name,31,WINE,950)
-        body += path("M520 70l27 -27m-24 0h24v24",stroke=RED,w=4)
+        body += motion(path("M520 70l27 -27m-24 0h24v24",stroke=RED,w=4),"nudge",.8+.35*i)
         for j,line in enumerate(textwrap.wrap(description,width=46)):
             body += txt(30,128+j*29,line,22)
         body += heart(40,203,.63) + txt(62,210,lang,20,INK,900) + txt(554,210,tag,20,MUTED,800,"end")
         card(key,239,f"{name} · {description} {lang}, {tag}.",body,588)
-        small = txt(19,40,name,22,WINE,950) + path("M251 41l17 -17m-16 0h16v16",stroke=RED,w=3)
+        small = txt(19,40,name,22,WINE,950)
+        small += motion(path("M251 41l17 -17m-16 0h16v16",stroke=RED,w=3),"nudge",.8+.35*i)
         for j,line in enumerate(textwrap.wrap(description,width=25)):
             small += txt(19,79+j*26,line,19)
         small += txt(19,211,lang,18,RED,900) + txt(273,211,tag,18,MUTED,800,"end")
         card(key+"-sm",235,ALT[key],small,292)
-        links.append(img(key,"49%",URL+"/"+repo))
+        links.append(img(key,"49%",URL+"/"+repo,f"Open {name} on GitHub"))
     row(*links[:2])
     row(*links[2:])
 
@@ -376,12 +390,14 @@ def contacts():
         card("link-"+slug,88,title,body,392,"red")
         small = icon(slug,98,33,31,PAPER) + center(98,77,title,22,PAPER,900)
         card("link-"+slug+"-sm",98,title,small,196,"red")
-        group_links.append(img("link-"+slug,"32%",href))
+        tip = {"github":"Visit @belongkawaii", "git":"Browse all repositories", "gmail":"Email Long"}
+        group_links.append(img("link-"+slug,"32%",href,tip[slug]))
     row(*group_links)
     for suffix,w in SIZES:
         body = center(w/2,81,"Thanks for visiting!",44,RED,400,
                       'class="script" stroke="#fff9f2" stroke-width="8"')
-        body += heart(w/2-224,62,1.14,RED,-15,PAPER) + heart(w/2+226,62,1.14,RED,15,PAPER)
+        hearts = heart(w/2-224,62,1.14,RED,-15,PAPER) + heart(w/2+226,62,1.14,RED,15,PAPER)
+        body += motion(hearts,"drift")
         if not suffix:
             body += envelope(127,68,.73,-8) + envelope(w-127,68,.73,8)
             body += star(201,34,.6,16) + star(w-201,34,.6,-16)
@@ -392,6 +408,7 @@ def contacts():
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--refresh", action="store_true", help="Fetch current public stats from GitHub")
+    parser.add_argument("--standalone", metavar="FILE", help="Also write a portable HTML file with embedded cards")
     args = parser.parse_args()
     data = load(args.refresh)
     CARDS.mkdir(exist_ok=True)
@@ -404,7 +421,7 @@ def main():
     heatmap(data)
     projects()
     contacts()
-    (ROOT.parent/"README.md").write_text("\n".join(MARKUP), encoding="utf-8", newline="\n")
+    write_pages(args.standalone)
     print(f"Rendered {len(ALT)} cards for @{USER}.")
 
 

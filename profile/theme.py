@@ -29,15 +29,7 @@ def face(font, subset, weights="200 1000"):
 STYLE = face("Nunito", "nunito") + """
 text{font-family:Nunito,NunitoVN,"Segoe UI",Arial,sans-serif;text-rendering:geometricPrecision}
 .script{font-family:Pacifico,"Brush Script MT",cursive;font-weight:400;paint-order:stroke fill;stroke-linejoin:round}
-@media (prefers-reduced-motion:no-preference){
-.shine{animation:shine 3.8s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
-@keyframes shine{0%,100%{opacity:.95;transform:scale(1)}44%{opacity:.5;transform:scale(.68)}}
-.sway{animation:sway 5s ease-in-out infinite}
-@keyframes sway{50%{transform:translate(-6px,9px) rotate(12deg)}}
-.rise{animation:rise .6s ease-out backwards}
-@keyframes rise{0%{opacity:.8;transform:translateY(6px)}}
-}
-"""
+""" + (ROOT/"motion.css").read_text(encoding="utf-8")
 DEFS = """<defs>
 <linearGradient id="paper" x2="1" y2=".45">
 <stop stop-color="#fff0f4"/><stop offset=".6" stop-color="#ffe4ec"/><stop offset="1" stop-color="#ffd4e0"/></linearGradient>
@@ -129,8 +121,19 @@ def heading(label, x=38, y=53, size=32):
     return flower(x+15,y-11,.78,RED,12) + txt(x+48,y,label,size,WINE,1000)
 
 
+def motion(items, effect, delay=0):
+    """Wrap the effect so CSS transforms preserve the original coordinates."""
+    return f'<g class="{effect}" style="animation-delay:{delay:.3f}s">{items}</g>'
+
+
 def reveal(items, delay):
-    return f'<g class="rise" style="animation-delay:{delay:.2f}s">{items}</g>'
+    return motion(items, "rise", delay)
+
+
+def wipe(items, x, y, width, height, delay):
+    mask = rect(x,y,width,height,"white",extra=f'class="write" style="animation-delay:{delay}s"')
+    return (f'<clipPath id="wipe">{mask}</clipPath>'
+            f'<g clip-path="url(#wipe)">{items}</g>')
 
 
 def card(name, height, alt, body, width=1200, theme="paper"):
@@ -143,6 +146,14 @@ def card(name, height, alt, body, width=1200, theme="paper"):
     base = rect(0,0,width,height,f"url(#{theme})")
     if theme == "pink":
         base += rect(0,0,width,height,"url(#gingham)")
+    if name.startswith("link-"):
+        # A staggered sheen behind the labels of the contact links.
+        delay = {"github":1.1,"git":1.42,"gmail":1.74}[name.split("-")[1]]
+        streak = path("M-136 106L-76 -4H-10L-70 106Z M-60 106L0 -4H10L-50 106Z",
+                      "#fff",extra='opacity=".19"')
+        base += motion(streak,"gloss",delay)
+    if not name.startswith("header"):
+        body = motion(body,"enter",.04)
     edge = rect(1,1,width-2,height-2,"none",radius, 'stroke="#ff94ad" stroke-width="2"')
     clip = f'<clipPath id="card">{rect(0,0,width,height,"white",radius)}</clipPath>'
     svg = (f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" '
@@ -154,12 +165,28 @@ def card(name, height, alt, body, width=1200, theme="paper"):
     ALT[name] = alt
 
 
-def img(name, width="100%", url=None):
+def img(name, width="100%", url=None, hint=None):
     src = f"profile/cards/{name}"
     small = f'<source media="(max-width: 600px)" srcset="{src}-sm.svg">' if name+"-sm" in ALT else ""
     tag = f'<picture>{small}<img src="{src}.svg" width="{width}" alt="{escape(ALT[name])}"></picture>'
-    return f'<a href="{escape(url)}">{tag}</a>' if url else tag
+    title = f' title="{escape(hint)}"' if hint else ""
+    return f'<a href="{escape(url)}"{title}>{tag}</a>' if url else tag
 
 
 def row(*parts):
     MARKUP.extend(['<p align="center">', *parts, "</p>", ""])
+
+
+def write_pages(standalone=None):
+    """Use the same images, alt text and destinations for the README and web page."""
+    readme = "\n".join(MARKUP)
+    (ROOT.parent/"README.md").write_text(readme, encoding="utf-8", newline="\n")
+    content = readme.replace('<p align="center">','<div class="row">').replace("</p>", "</div>")
+    template = (ROOT/"page.html").read_text(encoding="utf-8")
+    page = template.replace("<!-- CARDS -->",content)
+    (ROOT.parent/"index.html").write_text(page, encoding="utf-8", newline="\n")
+    if standalone:
+        for name in ALT:
+            data = base64.b64encode((CARDS/f"{name}.svg").read_bytes()).decode("ascii")
+            page = page.replace(f'"profile/cards/{name}.svg"',f'"data:image/svg+xml;base64,{data}"')
+        Path(standalone).write_text(page, encoding="utf-8", newline="\n")

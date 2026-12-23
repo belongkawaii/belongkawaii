@@ -24,7 +24,7 @@ jobs:
         run: python3 -B profile/render.py --refresh
       - name: Commit changes to profile files
         run: |
-          git add README.md profile/activity.json profile/cards
+          git add README.md index.html profile/activity.json profile/cards
           if ! git diff --cached --quiet; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

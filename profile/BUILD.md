@@ -1,6 +1,6 @@
 # Chỉnh sửa hồ sơ @belongkawaii
 
-`README.md` và các tệp trong `profile/cards/` được tạo từ `profile/render.py`. Giữ nguyên các đường dẫn này khi đưa lên repo [belongkawaii/belongkawaii](https://github.com/belongkawaii/belongkawaii).
+`README.md`, `index.html` và các tệp trong `profile/cards/` được tạo từ `profile/render.py`. Giữ nguyên các đường dẫn này khi đưa lên repo [belongkawaii/belongkawaii](https://github.com/belongkawaii/belongkawaii).
 
 ## Chạy trên máy
 
@@ -12,6 +12,9 @@ python -B profile/render.py
 
 # Lấy số liệu GitHub mới và dựng lại hồ sơ
 python -B profile/render.py --refresh
+
+# Xuất thêm một bản HTML chứa cả hình ảnh, có thể mở độc lập
+python -B profile/render.py --standalone ../belongkawaii-preview.html
 ```
 
 - Đổi ảnh bằng cách thay `profile/assets/itsuki.gif`. Hàm `portrait()` trong `render.py` đặt GIF vào khung ảnh. Khi đổi tỉ lệ ảnh, chỉnh tọa độ và kích thước thẻ `image` trong hàm này.
@@ -19,6 +22,14 @@ python -B profile/render.py --refresh
 - Sửa giới thiệu và lịch sử trong `bio()`. Sửa danh sách công nghệ ở `STACK`, các dự án ở `PROJECTS` và liên hệ ở `contacts()`.
 - `shopmee()` và `details()` mô tả [Shopmee](https://github.com/belongkawaii/Shopmee) và [quy trình đặt hàng](https://github.com/belongkawaii/Shopmee/blob/main/app/Services/OrderService.php).
 - Các tệp có đuôi `-sm.svg` dành cho màn hình rộng tối đa 600 px. Phông chữ, biểu tượng và ảnh nằm trong từng SVG nên GitHub có thể tải trực tiếp.
+
+## Hiệu ứng
+
+Trên GitHub, các thẻ tự chạy hiệu ứng khi ảnh SVG được tải. Sửa thời lượng và chuyển động trong `profile/motion.css`, sau đó chạy lại lệnh dựng hồ sơ. Các hàm `motion()`, `reveal()` và `wipe()` trong `profile/theme.py` áp dụng hiệu ứng lên từng phần của thẻ. Các liên kết có mô tả ngắn trong thuộc tính `title`.
+
+Mở `index.html` trong trình duyệt để xem thẻ nổi và ánh sáng di chuyển theo chuột. Cuộn xuống để xem từng hàng xuất hiện. Dùng phím Tab để chuyển giữa các liên kết. Chỉnh giao diện này trong `profile/page.html`. Các chuyển động CSS mới tôn trọng tùy chọn giảm chuyển động của hệ điều hành. GIF Itsuki vẫn phát như bản gốc.
+
+[GitHub lọc mã HTML trong README](https://github.com/github/markup#the-biography-of-a-readme). [SVG được nhúng dưới dạng ảnh](https://www.w3.org/TR/SVG2/conform.html#processing-modes) có thể chạy hoạt ảnh nhưng không nhận sự kiện con trỏ bên trong ảnh. Vì vậy, hiệu ứng rê chuột tùy chỉnh chỉ có trong bản HTML.
 
 ## Cập nhật thống kê
 
