@@ -33,7 +33,8 @@ def portrait():
 
 
 def header():
-    alt = "Hi, I’m Nguyễn Hoàng Long (@belongkawaii), an IT student in Việt Nam. Itsuki Nakano in a pink postcard."
+    role = "Full-stack Developer"
+    alt = f"Hi, I’m Nguyễn Hoàng Long (@belongkawaii), a {role.lower()}. Itsuki Nakano in a pink postcard."
     photo = motion(portrait(),"photo")
     # Plaid stationery, a sweep of red ribbon and the two stars from Itsuki's hair clips.
     ribbon = path("M-30 408C245 620 630 488 813 331S1129 205 1240 -55V550H-30Z","url(#red)")
@@ -53,7 +54,7 @@ def header():
                    stroke="#db1944",w=4,extra=pen)
     handle = icon("github",0,0,32,WINE) + txt(27,8,"@belongkawaii",26,WINE,900)
     name = center(0,0,"Nguyễn Hoàng Long",39,INK,1000)
-    name += center(0,44,"IT student in Việt Nam",27,MUTED,750)
+    name += center(0,44,role,27,MUTED,750)
     name = reveal(name,.53)
     handle = reveal(handle,.13)
     body = ribbon + group(754,28,photo,1,6)
