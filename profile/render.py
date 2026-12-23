@@ -1,218 +1,120 @@
 """Build the README and self-contained SVGs. Python 3.10+, no packages required."""
 import argparse
-import base64
-import json
-import math
-import random
 import textwrap
 from datetime import date, timedelta
-from html import escape
-from pathlib import Path
-from xml.etree import ElementTree
 
 from activity import USER, load
+from theme import (
+    ALT, CARDS, INK, LINE, MARKUP, MUTED, PAPER, PINK, RED, ROOT, WINE,
+    card, center, circle, encoded, envelope, flower, group, heading, heart, icon,
+    img, path, petal, rect, reveal, row, sparkle, star, txt,
+)
 
-ROOT = Path(__file__).resolve().parent
-CARDS = ROOT / "cards"
-ASSETS = ROOT / "assets"
-ICONS = json.loads((ASSETS / "icons.json").read_text(encoding="utf8"))
 URL = f"https://github.com/{USER}"
-CREAM, ROSE, MUTED = "#fff5f2", "#ff909b", "#dca7af"
-RED, CHERRY, TILE, DARK = "#ff4258", "#c71333", "#42101e", "#2b0813"
-HEAT = ["#48101c", "#82152c", "#be1836", "#f93250", "#ff7785", "#ffceca"]
-STROKE = "#832035"
-ALT = {}
-MARKUP = ["<!-- Built by profile/render.py. See profile/BUILD.md for editing instructions. -->", ""]
+HEAT = ["#f8c1d0", "#fc829e", "#ef456b", "#db1c4a", "#b30c34", "#810c2e"]
+SIZES = [("", 1200), ("-sm", 600)]
 
 
-def encoded(name):
-    return base64.b64encode((ASSETS / name).read_bytes()).decode("ascii")
-
-
-def face(font, subset):
-    return (f'@font-face{{font-family:{font};font-weight:100 800;'
-            f'src:url(data:font/woff2;base64,{encoded(subset + ".woff2")}) format("woff2")}}')
-
-
-STYLE = face("JB", "latin") + """
-text{font-family:JB,JV,Consolas,"DejaVu Sans Mono",monospace;font-variant-ligatures:none;text-rendering:geometricPrecision}
-@media (prefers-reduced-motion:no-preference){
-.glint{animation:glint 5s ease-in-out infinite}
-@keyframes glint{0%,16%,100%{opacity:0}7%{opacity:.62}}
-.blink{animation:blink 1.25s steps(1) infinite}
-@keyframes blink{0%,55%{opacity:1}56%,100%{opacity:.12}}
-.appear{animation:appear .55s ease-out backwards}
-@keyframes appear{0%{opacity:.86;transform:translateY(6px)}100%{opacity:1;transform:translateY(0)}}
-}
-"""
-DEFS = """<defs>
-<linearGradient id="bg" x1="0" x2="1" y1="0" y2=".35">
-<stop stop-color="#390813"/><stop offset=".62" stop-color="#25060e"/><stop offset="1" stop-color="#21050d"/>
-</linearGradient>
-<linearGradient id="bar"><stop stop-color="#a80e2c"/><stop offset="1" stop-color="#650c22"/></linearGradient>
-</defs>"""
-
-
-def rect(x, y, w, h, color, r=0, extra=""):
-    return (f'<rect x="{x:g}" y="{y:g}" width="{w:g}" height="{h:g}" '
-            f'fill="{color}" rx="{r:g}" {extra}/>')
-
-
-def txt(x, y, value, size=22, color=CREAM, weight=550, anchor="start"):
-    return (f'<text x="{x:g}" y="{y:g}" fill="{color}" font-size="{size}" '
-            f'font-weight="{weight}" text-anchor="{anchor}">{escape(str(value))}</text>')
-
-
-def center(x, y, value, size=22, color=CREAM, weight=650):
-    return txt(x, y, value, size, color, weight, "middle")
-
-
-def icon(slug, cx, cy, size, color=CREAM):
-    return (f'<path transform="translate({cx-size/2:g} {cy-size/2:g}) scale({size/24:.5f})" '
-            f'fill="{color}" d="{ICONS[slug]}"/>')
-
-
-def reveal(items, delay):
-    return f'<g class="appear" style="animation-delay:{delay:.2f}s">{items}</g>'
-
-
-def pixel(x, y, size, color, delay=None, gap=3):
-    tile = rect(x, y, size-gap, size-gap, color, size*.15)
-    if delay is not None:
-        tile += rect(x, y, size-gap, size-gap, "#fff5e8", size*.15,
-                     f'opacity="0" class="glint" style="animation-delay:{delay:.2f}s"')
-    return tile
-
-
-def mosaic(lines, x, y, step, seed):
-    rng = random.Random(seed)
-    result = ""
-    for j, line in enumerate(lines):
-        for i, value in enumerate(line):
-            on = value == "#"
-            fill = rng.choice(HEAT[2:5]) if on else rng.choice([TILE, TILE, "#571127"])
-            result += pixel(x+i*step, y+j*step, step, fill, -5+i*.085 if on else None, step*.15)
-    return result
-
-
-def card(name, height, alt, body, width=1200):
-    style = STYLE + (face("JV", "vietnamese") if name.startswith("header") else "")
-    surface = rect(1, 1, width-2, height-2, "url(#bg)", 16, f'stroke="{STROKE}" stroke-width="2"')
-    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" '
-           f'width="{width}" height="{height}" viewBox="0 0 {width} {height}" role="img" '
-           f'aria-label="{escape(alt)}"><title>{escape(alt)}</title>\n'
-           f'<style>{style}</style>{DEFS}\n{surface}\n{body}</svg>\n')
-    ElementTree.fromstring(svg)
-    (CARDS / (name + ".svg")).write_text(svg, encoding="utf-8", newline="\n")
-    ALT[name] = alt
-
-
-def img(name, width="100%", url=None):
-    src = f"profile/cards/{name}"
-    small = f'<source media="(max-width: 600px)" srcset="{src}-sm.svg">' if name+"-sm" in ALT else ""
-    tag = f'<picture>{small}<img src="{src}.svg" width="{width}" alt="{escape(ALT[name])}"></picture>'
-    return f'<a href="{escape(url)}">{tag}</a>' if url else tag
-
-
-def row(*parts):
-    MARKUP.extend(['<p align="center">', *parts, "</p>", ""])
-
-
-def heading(title, prompt=False):
-    if prompt:
-        return txt(30, 46, "$", 24, RED, 800) + txt(60, 46, title, 24, CREAM, 750)
-    return txt(30, 46, title, 24, CREAM, 750)
-
-
-LETTERS = {
-    "L": ["#....", "#....", "#....", "#....", "#....", "#....", "#####"],
-    "O": [".###.", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."],
-    "N": ["#...#", "##..#", "##..#", "#.#.#", "#..##", "#..##", "#...#"],
-    "G": [".####", "#....", "#....", "#.###", "#...#", "#...#", ".###."],
-}
-
-
-def name_grid():
-    rng = random.Random(26)
-    grid = ""
-    # 27 columns echo the square cells in the GitHub contribution graph.
-    for j in range(9):
-        line = ".." + ".".join(LETTERS[c][j-1] for c in "LONG") + ".." if 0 < j < 8 else "."*27
-        for i, bit in enumerate(line):
-            if bit == "#":
-                color = rng.choice([["#ffb3ae","#ff8c94","#ffd3c7"], ["#ff5666","#ff7580","#ff8088"],
-                                    ["#ff4f63","#ff234a","#ff394c"]][(j-1)*3//7])
-                delay = -4.9 + i*.058 + j*.025
-            else:
-                color = rng.choice(["#470c1b", "#490d1a", "#390b17", "#5a0d1e", "#620f24", "#85132b"])
-                delay = None
-            grid += pixel(404+i*28.5, 28+j*28, 28, color, delay, 3)
-    return grid
+def portrait():
+    """The original animation sits behind the opening of a paper photo frame."""
+    frame = rect(8,12,376,408,"#b51943",16,'opacity=".28"')
+    frame += rect(0,0,376,408,PAPER,16)
+    frame += ('<clipPath id="photo"><rect x="15" y="15" width="346" height="344" rx="8"/></clipPath>'
+              f'<image x="15" y="-17" width="346" height="615" clip-path="url(#photo)" '
+              f'preserveAspectRatio="xMidYMid slice" xlink:href="data:image/gif;base64,{encoded("itsuki.gif")}"/>')
+    frame += path("M78 384Q120 379 162 384M214 384Q256 379 298 384", stroke=LINE, w=3)
+    frame += heart(188,382,.8)
+    tape = rect(-74,-21,148,42,"#ed3458",2,'opacity=".92"') + rect(-74,-21,148,42,"url(#dots)")
+    frame += group(181,1,tape,1,-9)
+    frame += star(-7,292,1.31,-19) + star(32,335,.81,12)
+    frame += sparkle(5,239,1.25,PAPER,1.2) + sparkle(305,60,.78,PAPER,.2)
+    frame += flower(362,312,1.42,"#ff88a9",7) + flower(337,342,.83,RED,-20)
+    return frame
 
 
 def header():
-    # The original GIF is embedded unchanged. Only its viewport is square.
-    art = ('<defs><clipPath id="portrait"><rect x="32" y="30" width="338" height="338" rx="12"/></clipPath>'
-           '<linearGradient id="edge" x2="0" y2="1"><stop stop-color="#b60824" stop-opacity=".08"/>'
-           '<stop offset=".7" stop-color="#9f0420" stop-opacity="0"/>'
-           '<stop offset="1" stop-color="#60021e" stop-opacity=".52"/></linearGradient></defs>'
-           f'<g clip-path="url(#portrait)"><image x="32" y="-4" width="338" height="601" '
-           f'preserveAspectRatio="xMidYMid slice" xlink:href="data:image/gif;base64,{encoded("itsuki.gif")}"/>'
-           + rect(32, 30, 338, 338, "url(#edge)") + "</g>"
-           + rect(32, 30, 338, 338, "none", 12, 'stroke="#ff7584" stroke-width="2"')
-           + '<path d="M24 63V22H65 M337 22H378V63 M24 335V376H65 M337 376H378V335" '
-             'fill="none" stroke="#ff4258" stroke-width="5" stroke-linejoin="round"/>')
-    grid = name_grid()
-    alt = "Nguyễn Hoàng Long (@belongkawaii) · IT student in Việt Nam. Animated portrait of Itsuki Nakano."
-    line = txt(404, 323, "Nguyễn Hoàng Long", 29, CREAM, 790)
-    line += txt(722, 323, "/ IT student", 27, ROSE, 600)
-    line += icon("github", 418, 355, 25, ROSE) + txt(444, 364, "@belongkawaii", 23, MUTED)
-    line += rect(655, 349, 12, 12, RED, 3) + txt(682, 364, "Việt Nam", 23, MUTED)
-    card("header", 398, alt, art + grid + line)
-    small = '<g transform="translate(0 3) scale(.54)">' + art + "</g>"
-    small += '<g transform="translate(23 18) scale(.485)">' + grid + "</g>"
-    small += txt(220, 183, "Nguyễn Hoàng Long", 28, CREAM, 750)
-    small += center(300, 254, "@belongkawaii  /  IT student  /  Việt Nam", 21, ROSE)
-    card("header-sm", 283, alt, small, 600)
+    alt = "Hi, I’m Nguyễn Hoàng Long (@belongkawaii), an IT student in Việt Nam. Itsuki Nakano in a pink postcard."
+    photo = portrait()
+    # Plaid stationery, a sweep of red ribbon and the two stars from Itsuki's hair clips.
+    ribbon = path("M-30 408C245 620 630 488 813 331S1129 205 1240 -55V550H-30Z","url(#red)")
+    ribbon += path("M-30 408C245 620 630 488 813 331S1129 205 1240 -55V550H-30Z","url(#dots)")
+    ribbon += path("M-30 425C245 637 635 504 823 343S1141 219 1250 -41",stroke="#ffe4e9",w=3,extra='stroke-dasharray="9 10"')
+    ribbon += path("M-20 378C210 590 596 478 792 313S1121 194 1217 -70",stroke=PAPER,w=6)
+    # Script wordmark with a cream sticker edge and a heart-shaped flourish.
+    label = "Hi, I'm Long!"
+    script = center(0,9,label,108,"#ec8ba3",400,
+                    'class="script" stroke="#ec8ba3" stroke-width="16"')
+    script += center(0,0,label,108,"url(#red)",400,
+                     'class="script" stroke="#fffaf5" stroke-width="16"')
+    script += path("M-255 66Q-149 43 -15 61M-221 77Q-175 69 -130 70",stroke="#f8466b",w=6)
+    script += path("M151 82C216 70 251 77 270 95C309 57 271 56 270 75C253 51 238 88 283 94",
+                   stroke="#db1944",w=4)
+    handle = icon("github",0,0,32,WINE) + txt(27,8,"@belongkawaii",26,WINE,900)
+    name = center(0,0,"Nguyễn Hoàng Long",39,INK,1000)
+    name += center(0,44,"IT student in Việt Nam",27,MUTED,750)
+    body = ribbon + group(754,28,photo,1,6)
+    body += group(245,72,handle) + group(367,213,script,1,-5) + group(366,350,name)
+    body += star(637,57,.8,13) + star(673,76,.45,-10)
+    body += flower(56,53,1.3,"#fb6a8d",-10) + flower(93,32,.74,RED,18)
+    body += flower(1149,421,1.2,"#ff98b4",17) + flower(1111,450,.7,PAPER,-6)
+    body += heart(642,371,.78,RED,21,PAPER) + heart(1152,189,1.23,"#ff90ab",15,PAPER)
+    for x,y,scale,a in [(120,94,.85,-35),(690,267,1.15,48),(516,56,.7,65),(123,384,1,26),(1136,55,1.1,42)]:
+        body += petal(x,y,scale,a,"#fa6386",y*.01)
+    for i,(x,y,s) in enumerate([(48,280,1.1),(125,343,.68),(672,138,1.4),(1170,310,1.7),(689,60,.8),(595,401,1.15)]):
+        body += sparkle(x,y,s,PAPER,i*.6)
+    card("header",498,alt,body,1200,"pink")
+    small = group(0,99,ribbon,.55) + group(366,28,photo,.565,5)
+    small += group(104,62,handle,.76) + group(178,148,script,.48,-5)
+    small += group(174,236,name,.73) + star(304,44,.63,13)
+    small += flower(32,32,1,"#ff6182") + sparkle(316,189,1.2) + heart(45,274,.72,RED,-20,PAPER)
+    small += sparkle(563,282,.96) + flower(539,302,.7,"#ffa8c1",12)
+    card("header-sm",323,alt,small,600,"pink")
     row(img("header"))
 
 
 def bio():
-    intro = ("I build web apps with React and Laravel. My latest Python project uses CLIP "
-             "to spot objects and relationships in classroom videos.")
+    intro = ("I build web apps with React and Laravel. In my latest Python project, I use CLIP "
+             "to identify objects and relationships in classroom videos.")
     log = [
-        ("a96476c", "Simulated FCFS and Round Robin scheduling in React", "Dec 2026"),
-        ("625aacc", "Matched 31 concepts to classroom videos with CLIP", "Nov 2026"),
-        ("f164cc4", "Built the Laravel API for Shopmee", "Jun 2026"),
-        ("72e31a5", "Mapped flight routes with Dijkstra’s algorithm", "Dec 2025"),
-        ("", "Joined GitHub", "Apr 2025"),
+        ("Dec 2026", "Simulated FCFS and Round Robin scheduling in React"),
+        ("Nov 2026", "Matched 31 concepts to classroom videos with CLIP"),
+        ("Jun 2026", "Built the Laravel API for Shopmee"),
+        ("Dec 2025", "Mapped flight routes with Dijkstra’s algorithm"),
+        ("Apr 2025", "Joined GitHub"),
     ]
-    for mobile in (False, True):
-        suffix, width = ("-sm", 600) if mobile else ("", 1200)
-        lines = textwrap.wrap(intro, 40 if mobile else 84)
-        body = heading("whoami", True) + rect(160, 26, 13, 23, RED, 2, 'class="blink"')
+    for suffix,w in SIZES:
+        mobile = w==600
+        lines = textwrap.wrap(intro, 43 if mobile else 80)
+        h = 102+len(lines)*33
+        body = heading("About me")
         for i, line in enumerate(lines):
-            body += reveal(txt(30, 88+i*32, line, 22), i*.15)
-        card("intro"+suffix, 87+len(lines)*32, intro, body, width)
-
-        body = heading("git log --graph", True)
-        alt = "Project history. "
-        top = 98
-        for i, (sha, event, when) in enumerate(log):
-            lines = textwrap.wrap(event, 37 if mobile else 74)
-            step = 46 if not mobile else (len(lines)+1)*30 + 15
-            if i < len(log)-1:
-                body += f'<path d="M42 {top}v{step}" stroke="{CHERRY}" stroke-width="6" stroke-dasharray="5 6"/>'
-            body += rect(33, top-17, 18, 18, ROSE if i == 0 else RED, 4)
-            if sha:
-                body += txt(71, top, sha, 21, ROSE, 700)
-            body += txt(width-30, top, when, 20, MUTED, 500, "end")
-            for n, line in enumerate(lines):
-                body += txt(71 if mobile or not sha else 190, top+(n+1)*30 if mobile and sha else top, line, 21)
-            alt += f"{when} – {event}. "
-            if i < len(log)-1:
-                top += step
-        card("about"+suffix, top+34, alt.strip(), body, width)
+            body += txt(38,96+i*33,line,23)
+        if mobile:
+            body += heart(547,43,1.15,RED,14,PAPER) + sparkle(508,42,.85,RED)
+        else:
+            body += path("M902 114C963 162 1029 76 981 65C931 54 994 145 1058 97",stroke=RED,
+                         w=2.5,extra='stroke-dasharray="6 8"')
+            body += envelope(1091,82,.89,10) + star(1009,48,.56,-12) + sparkle(1166,51,1)
+        card("intro"+suffix,h,intro,body,w)
+        body = heading("My journey")
+        y = 111
+        for i,(when,event) in enumerate(log):
+            desc = textwrap.wrap(event, 34 if mobile else 74)
+            step = len(desc)*30 + 21
+            if i != len(log)-1:
+                body += path(f"M52 {y-7}v{step}",stroke=LINE,w=4,extra='stroke-dasharray="5 7"')
+            body += heart(52,y-8,.86,RED,0,PAPER) if not i else circle(52,y-7,8,RED,'stroke="white" stroke-width="3"')
+            body += txt(82,y,when,21,RED,950)
+            for j, line in enumerate(desc):
+                body += txt(204 if mobile else 248,y+j*30,line,21 if mobile else 23)
+            y += step
+        if not mobile:
+            body += path("M868 356Q1176 189 1248 289V400H868Z",PINK)
+            body += path("M967 295Q1175 255 1119 208T1073 194T1189 89",stroke="#ea899c",
+                         w=3,extra='stroke-dasharray="6 9"')
+            body += star(1125,229,1.4,17) + star(1069,258,.76,-13) + sparkle(1158,162,1.3)
+        alt = "My journey. " + ". ".join(f"{when} – {event}" for when,event in log)
+        card("about"+suffix,y-9,alt,body,w)
     row(img("intro"))
     row(img("about"))
 
@@ -224,163 +126,167 @@ STACK = [("javascript","JavaScript"), ("typescript","TypeScript"), ("react","Rea
 
 
 def stack():
-    for cols in [8, 4]:
-        step = 144 if cols == 8 else 138
+    for suffix,w in SIZES:
+        cols = 8 if not suffix else 4
+        step = (w-60)/cols
         body = heading("Tech stack")
-        for i, (slug, label) in enumerate(STACK):
-            x, y = 30+(i % cols)*step, 72+(i//cols)*140
-            cx = x+(step-12)/2
-            tile = rect(x, y, step-12, 126, TILE, 12)
-            tile += icon(slug, cx, y+48, 47) + center(cx, y+104, label, 18)
-            body += reveal(tile, .038*i)
-        card("stack" if cols == 8 else "stack-sm", 90+140*(16//cols),
-             "Tech stack · " + ", ".join(n for _, n in STACK), body, 1200 if cols == 8 else 600)
+        for i, (slug,label) in enumerate(STACK):
+            x, y = 30+i%cols*step, 79+i//cols*125
+            cx = x+step/2
+            tile = rect(x+6,y+4,step-12,112,"#f6afc1",19)
+            tile += rect(x+6,y,step-12,112,PAPER,19)
+            tile += icon(slug,cx,y+41,44,RED if i%3 else WINE) + center(cx,y+93,label,19,INK,850)
+            body += reveal(tile,.025*i)
+        card("stack"+suffix,100+125*(16//cols),"Tech stack · "+", ".join(v for _,v in STACK),body,w)
     row(img("stack"))
 
 
-def flow_arrow(x, y):
-    return (f'<path d="M{x} {y}v26m-10 -10 10 10 10 -10" fill="none" stroke="{RED}" '
-            'stroke-width="5" stroke-linejoin="round"/>')
+def symbol(slug,x,y,s=1,color=RED):
+    icons = {
+        "bag":"M-25 -13H25L30 27H-30ZM-12 -5V-19A12 12 0 0 1 12 -19V-5",
+        "cart":"M-30 -23H-20L-11 12H21L29 -12H-16M-3 24a3 3 0 1 0 0 .1M18 24a3 3 0 1 0 0 .1",
+        "tag":"M-25 -25H1L28 2L2 28L-25 1ZM-10 -9a3 3 0 1 0 0 .1",
+        "check":"M0 -30L25 -21V-3Q25 17 0 30Q-25 17 -25 -3V-21ZM-11 -1L-2 9L13 -9",
+        "chart":"M-26 -27V26H29M-15 -14H11M-5 0H24M-15 14H0",
+        "video":"M-29 -20H9V20H-29ZM9 -6L28 -18V18L9 6Z",
+        "plane":"M-29 -3L-6 -12L24 -28Q31 -30 27 -22L12 1L15 24L7 28L-4 9L-18 18L-20 28L-28 26L-26 13L-13 1Z",
+    }
+    shape = path(icons[slug],stroke=color,w=4.5)
+    if slug=="bag":
+        shape += heart(0,8,.55,color)
+    return group(x,y,shape,s)
 
 
 def shopmee():
     alt = ("Shopmee. Buyers, sellers and admins use a React storefront connected to a Laravel 12 API. "
            "The API handles products, carts, orders, payments and reviews. Checkout runs in a database transaction.")
-    modules = [("Products", "Variants", "and prices"), ("Cart", "Items and", "quantities"),
-               ("Orders", "Checkout", "and history"), ("Payments", "MoMo and", "cash on delivery"),
-               ("Reviews", "Ratings", "and comments")]
-    for mobile in (False, True):
-        name, width = ("featured-sm", 600) if mobile else ("featured", 1200)
-        body = heading("Shopmee")
-        body += txt(width-30, 46, "React + Laravel" if mobile else "Featured project  /  React + Laravel", 20, MUTED, 500, "end")
-        for i, role in enumerate(["Buyer", "Seller", "Admin"]):
-            step = (width-60)/3
+    modules = [("Products","Variants and prices"), ("Cart","Items and quantities"),
+               ("Orders","Checkout and history"), ("Payments","MoMo and cash on delivery"), ("Reviews","Ratings and comments")]
+    for suffix,w in SIZES:
+        body = rect(0,0,w,136,"url(#red)") + rect(w-266,0,266,136,"url(#dots)")
+        body += txt(36,43,"FEATURED PROJECT",18,"#ffe4e8",950,extra='letter-spacing="3"')
+        body += txt(34,105,"Shopmee",55,PAPER,1000)
+        if not suffix:
+            body += txt(323,101,"A marketplace built with React and Laravel",24,PAPER,800)
+        body += symbol("bag",w-114,68,1.34,PAPER) + star(w-171,89,.65,-19)
+        body += sparkle(w-54,43,1.18,PAPER,.6) + sparkle(w-77,108,.7)
+        for i, role in enumerate(["Buyer","Seller","Admin"]):
+            step = (w-60)/3
             mid = 30+step*(i+.5)
-            body += rect(mid-step*.42, 80, step*.84, 50, TILE, 10)
-            body += center(mid, 113, role, 22) + flow_arrow(mid, 137)
-        body += rect(30, 172, width-60, 56, "url(#bar)", 9)
-        body += icon("laravel", 63, 200, 30) + txt(92, 208, "Laravel 12 API", 22, CREAM, 750)
-        body += txt(width-48, 207, "Sanctum" if mobile else "Sanctum authentication  /  Swagger docs", 19, CREAM, 500, "end")
-        if mobile:
-            for i, (head, a, b) in enumerate(modules):
-                y = 244+i*56
-                body += rect(30, y, 540, 48, TILE, 8) + txt(48, y+31, head, 20, ROSE, 700)
-                body += txt(550, y+31, a+" "+b, 19, CREAM, 500, "end")
-            bottom = 562
+            body += rect(mid-step*.45,164,step*.9,50,PAPER,25)
+            body += center(mid,197,role,23,WINE,900)
+            body += path(f"M{mid} 222v21m-8 -8 8 8 8 -8",stroke=RED,w=3)
+        body += rect(31,251,w-62,60,"url(#red)",15)
+        body += icon("laravel",66,280,31,PAPER) + txt(96,290,"Laravel 12 API",24,PAPER,900)
+        body += txt(w-53,288,"Sanctum" if suffix else "Sanctum authentication  ·  Swagger docs",20,PAPER,750,"end")
+        if suffix:
+            for i,(head,desc) in enumerate(modules):
+                y = 325+i*53
+                body += rect(31,y,w-62,45,PAPER,12) + txt(49,y+30,head,21,RED,900)
+                body += txt(w-49,y+30,desc,20,INK,650,"end")
+            bottom = 628
         else:
-            for i, (head, a, b) in enumerate(modules):
-                x = 30+i*231
-                body += flow_arrow(x+108, 236)
-                box = rect(x, 273, 216, 130, TILE, 10) + rect(x, 273, 216, 43, CHERRY, 9)
-                box += center(x+108, 302, head, 21, CREAM, 750)
-                box += center(x+108, 352, a, 19) + center(x+108, 379, b, 19)
-                body += reveal(box, .13*i)
-            bottom = 453
-        body += txt(30, bottom, "Checkout", 23, CREAM, 750)
-        if not mobile:
-            body += txt(1170, bottom, "One database transaction", 19, MUTED, 500, "end")
-        for i, label in enumerate(["Check stock", "Save order", "Update stock", "Remove bought items"]):
-            step = 276 if mobile else 288
-            x = 30+(i % 2 if mobile else i)*step
-            y = bottom+22+(i//2*72 if mobile else 0)
-            box = rect(x, y, step-12, 60, TILE, 9)
-            box += txt(x+14, y+37, f"{i+1}", 20, ROSE, 800)
-            box += txt(x+44, y+37, label, 18 if i==3 else 20)
-            body += reveal(box, .15*i)
-        card(name, bottom+(184 if mobile else 112), alt, body, width)
-    row(img("featured", url=URL+"/Shopmee"))
+            for i,(head,desc) in enumerate(modules):
+                x = 31+i*230
+                body += path(f"M{x+109} 311v20",stroke=RED,w=3)
+                body += rect(x,330,218,117,PAPER,16)
+                body += center(x+109,368,head,24,RED,950)
+                for j,line in enumerate(textwrap.wrap(desc,18)):
+                    body += center(x+109,403+j*25,line,20,INK,700)
+            bottom = 499
+        body += txt(34,bottom,"One checkout, one database transaction",24,WINE,950)
+        for i,label in enumerate(["Check stock","Save order","Update stock","Remove bought items"]):
+            step = (w-50)/(2 if suffix else 4)
+            x = 31+(i%2 if suffix else i)*step
+            y = bottom+18+(i//2*64 if suffix else 0)
+            box = rect(x,y,step-12,54,PAPER,15) + circle(x+29,y+27,17,PINK)
+            box += center(x+29,y+34,i+1,19,WINE,950) + txt(x+56,y+34,label,19,INK,800)
+            body += reveal(box,.12*i)
+        card("featured"+suffix,bottom+(166 if suffix else 102),alt,body,w)
+    row(img("featured",url=URL+"/Shopmee"))
 
 
 def details():
     choices = [
-        (["##.......", ".#######.", "..#####..", "..####...", "...#..#.."],
-         "Buy just the selected items",
-         "Select two of three items at checkout. The third stays in the cart for later."),
-        ([".#####...", ".#.#..#..", ".##....#.", "..#...#..", "...###..."],
-         "Keep the original price",
-         "Each order item stores its unit price. A later price change leaves the receipt intact."),
-        ([".......#.", "......#..", ".#...#...", "..#.#....", "...#....."],
-         "Save the order and stock changes together",
-         "If a database write fails, Laravel rolls back the order, stock updates and cart changes."),
+        ("cart","Choose what to buy","Buy two of three items and the third stays in the cart for later."),
+        ("tag","Keep the original price","Each order item records its unit price, so a later change leaves the receipt intact."),
+        ("check","Roll back a failed order","If a write fails, Laravel rolls back the order, stock updates and cart changes."),
     ]
-    for mobile in (False, True):
+    for suffix,w in SIZES:
         body = heading("How checkout works")
-        if not mobile:
-            body += txt(1170, 46, "Shopmee  /  OrderService.php", 20, MUTED, 500, "end")
-        y = 85
-        for i, (glyph, title, copy) in enumerate(choices):
-            step = 12 if mobile else 23
-            x = 166 if mobile else 274
-            title_lines = textwrap.wrap(title, 29 if mobile else 60)
-            lines = textwrap.wrap(copy, 32 if mobile else 67)
-            height = 34*len(title_lines) + len(lines)*30 + 6
-            body += mosaic(glyph, 30, y+(height-5*step)/2, step, i+21)
-            for j, line in enumerate(title_lines):
-                body += txt(x, y+24+j*34, line, 22 if mobile else 23, CREAM, 750)
-            for j, line in enumerate(lines):
-                body += txt(x, y+31+len(title_lines)*34+j*30, line, 20 if mobile else 21, "#efbdc2")
-            y += height+40
+        if not suffix:
+            body += txt(w-38,53,"OrderService.php",21,MUTED,800,"end")
+        y = 82
+        for i,(slug,title,copy) in enumerate(choices):
+            x = 32 if suffix else 30+i*384
+            lines = textwrap.wrap(copy,40 if suffix else 30)
+            h = 65+len(lines)*28 if suffix else 262
+            body += rect(x,y,536 if suffix else 372,h,PAPER,20)
+            body += symbol(slug,x+48,y+43,.72)
+            tx,ty = (x+92,y+39) if suffix else (x+24,y+106)
+            body += txt(tx,ty,title,24,WINE,950)
+            for j,line in enumerate(lines):
+                body += txt(tx,ty+34+j*28,line,21)
+            if suffix:
+                y += h+14
         alt = "Shopmee checkout. " + " ".join(c[2] for c in choices)
-        card("checkout-sm" if mobile else "checkout", y, alt, body, 600 if mobile else 1200)
-    row(img("checkout", url=URL+"/Shopmee/blob/main/app/Services/OrderService.php"))
+        card("checkout"+suffix,y+18 if suffix else 374,alt,body,w)
+    row(img("checkout",url=URL+"/Shopmee/blob/main/app/Services/OrderService.php"))
 
 
 def metrics(data):
     stats = data["stats"]
-    body = heading("GitHub stats")
-    body += txt(558, 46, "log scale", 17, MUTED, 500, "end")
-    scale = max(1, math.log1p(max(stats.values())))
-    for i, (key, count) in enumerate(stats.items()):
-        x = 83+i*105
-        height = round(9*math.log1p(count)/scale)
-        if count:
-            height = max(1, height)
-        for j in range(height):
-            color = HEAT[1+round(3*j/8)]
-            for k in range(3):
-                body += pixel(x-34+k*24, 294-j*24, 24, color, -5+(j+k+i)*.07)
-        body += center(x, 302-height*24, count, 23, CREAM, 800)
-        body += center(x, 352, key, 19, MUTED)
-    card("stats", 380, "Public GitHub activity · "+", ".join(f"{n} {k}" for k,n in stats.items()), body, 588)
-    small = txt(20, 38, "GitHub stats", 22, CREAM, 760)
-    for i, (key, count) in enumerate(stats.items()):
-        y = 79+i*51
-        small += txt(20, y, key, 20) + txt(270, y, count, 21, ROSE, 750, "end")
-        level = max(int(count>0), round(18*math.log1p(count)/scale))
-        for j in range(18):
-            small += rect(20+j*14, y+9, 11, 9, HEAT[1+j//5] if j < level else TILE, 2)
-    card("stats-sm", 324, ALT["stats"], small, 292)
+    alt = "Public GitHub activity · "+", ".join(f"{n} {k}" for k,n in stats.items())
+    for suffix,w in [("",588),("-sm",292)]:
+        if suffix:
+            body = txt(20,42,"GitHub stats",25,WINE,950)
+            for i,(key,n) in enumerate(stats.items()):
+                y = 66+i*51
+                body += rect(16,y,260,43,PAPER,13)
+                body += txt(31,y+29,key,21) + txt(260,y+29,n,23,RED,1000,"end")
+        else:
+            body = heading("GitHub stats",30)
+            for i,(key,n) in enumerate(stats.items()):
+                x = 27+i*107
+                h = 162*n/max(max(stats.values()),1)
+                body += rect(x+26,118,54,162,"#fff7f8",24)
+                body += rect(x+26,280-h,54,h,"url(#red)",min(24,h/2))
+                body += center(x+53,104,n,26,RED,1000)
+                body += center(x+53,316,key,20,INK,800)
+        card("stats"+suffix,336 if suffix else 346,alt,body,w)
 
-    # Largest remainder rounding keeps both the labels and the 100 tiles in sync.
+    # Round the percentage labels and the arcs together.
     langs = list(data["languages"].items())
-    if len(langs) > 7:
-        langs = langs[:6] + [("Other", sum(v for _,v in langs[6:]))]
+    if len(langs)>7:
+        langs = langs[:6] + [("Other",sum(v for _,v in langs[6:]))]
     shares = [v*100/sum(data["languages"].values()) for _,v in langs]
     counts = [int(v) for v in shares]
-    for i in sorted(range(len(langs)), key=lambda i: shares[i]-counts[i], reverse=True)[:100-sum(counts)]:
+    for i in sorted(range(len(langs)),key=lambda i: shares[i]-counts[i],reverse=True)[:100-sum(counts)]:
         counts[i] += 1
-    palette = {"HTML":"#ff4c55", "PHP":"#a58af5", "JavaScript":"#ffd76e", "C#":"#ea8db8",
-               "Python":"#73b7ff", "CSS":"#df476f", "Other":"#c5acb3"}
-    body = heading("Languages")
-    body += txt(558, 46, "by code size", 17, MUTED, 500, "end")
-    small = txt(20, 38, "Languages", 22, CREAM, 760)
+    palette = ["#d51942","#fa6480","#f3a03c","#963058","#eb8cb7","#b77dca","#925c70"]
+    body = heading("Languages",30)
+    body += txt(556,52,"by code size",18,MUTED,700,"end")
+    small = txt(20,42,"Languages",25,WINE,950)
     alt = "Languages in public projects by bytes. "
     index = 0
-    for i, ((lang, _), count) in enumerate(zip(langs, counts)):
-        color = palette.get(lang, ["#e14b64","#e89181","#cb75da","#d29d69","#6bd6ba","#88ade2","#c5acb3"][i])
-        for _ in range(count):
-            body += pixel(30+index%10*28, 75+index//10*28, 28, color, None, 3)
-            index += 1
-        y = 100+40*i
-        body += rect(330, y-16, 16, 16, color, 4) + txt(358, y, lang, 19)
-        body += txt(562, y, str(count)+"%", 18, MUTED, 500, "end")
-        small += rect(20+(index-count)*2.52, 61, count*2.52, 17, color, 1)
-        small += rect(20, 99+31*i, 14, 14, color, 3) + txt(45, 113+31*i, lang, 19)
-        small += txt(272, 113+31*i, str(count)+"%", 19, MUTED, 500, "end")
+    for i,((lang,_),count) in enumerate(zip(langs,counts)):
+        color = palette[i]
+        if count:
+            body += circle(151,201,88,"none",f'pathLength="100" stroke="{color}" stroke-width="40" '
+                           f'stroke-dasharray="{count-.34:g} {100-count+.34:g}" stroke-dashoffset="-{index}" '
+                           'transform="rotate(-90 151 201)"')
+        y = 104+34*i
+        body += circle(303,y-7,8,color) + txt(323,y,lang,20)
+        body += txt(550,y,f"{count}%",19,WINE,850,"end")
+        small += rect(20+index*2.52,64,count*2.52,17,color,2)
+        small += circle(26,106+33*i,7,color) + txt(44,113+33*i,lang,20)
+        small += txt(272,113+33*i,f"{count}%",20,WINE,850,"end")
         alt += f"{lang} {count}%. "
-    card("languages", 380, alt.strip(), body, 588)
-    card("languages-sm", 324, alt.strip(), small, 292)
-    row(img("stats", "49%", URL+"?tab=overview"), img("languages", "49%", URL+"?tab=repositories"))
+        index += count
+    body += center(151,202,str(counts[0])+"%",33,WINE,1000) + center(151,230,langs[0][0],17,MUTED)
+    card("languages",346,alt.strip(),body,588)
+    card("languages-sm",336,alt.strip(),small,292)
+    row(img("stats","49%",URL+"?tab=overview"),img("languages","49%",URL+"?tab=repositories"))
 
 
 def heatmap(data):
@@ -397,10 +303,10 @@ def heatmap(data):
     alt = f"{period}. {total} contributions on {active} days. Longest streak of {longest} days."
     for mobile in (False, True):
         w = 600 if mobile else 1200
-        body = heading("Last 12 months")
-        body += txt(w-30, 46, period, 17 if mobile else 19, MUTED, 500, "end")
+        body = heading("Last 12 months", 29, 50, 28)
+        body += txt(w-30, 49, period, 17 if mobile else 19, MUTED, 500, "end")
         step = 540/53 if mobile else 15
-        grid_y = 88 if mobile else 108
+        grid_y = 100 if mobile else 108
         last_label = -90
         for d, count in sorted(days.items()):
             column, dow = divmod((d-origin).days, 7)
@@ -409,83 +315,77 @@ def heatmap(data):
                 body += txt(x, grid_y-12, d.strftime("%b"), 13 if mobile else 15, MUTED)
                 last_label = x
             color = HEAT[min(5, count)]
-            body += pixel(x, grid_y+dow*step, step, color, (-5+.07*column) if count else None, 2)
+            body += rect(x,grid_y+dow*step,step-2,step-2,color,step*.28)
         for i, (value, label) in enumerate(summary):
             if mobile:
-                body += center(120+i*180, 209, value, 30, ROSE, 780)
-                body += center(120+i*180, 238, label, 18, CREAM)
+                body += center(120+i*180, 209, value, 30, RED, 1000)
+                body += center(120+i*180, 238, label, 18, INK)
             else:
-                body += txt(879, 104+i*53, value, 31, ROSE, 800)
+                body += txt(879, 104+i*53, value, 31, RED, 1000)
                 body += txt(960, 102+i*53, label, 21)
         card("calendar-sm" if mobile else "calendar", 266 if mobile else 247, alt, body, w)
     row(img("calendar", url=URL+"?tab=overview"))
 
 
 PROJECTS = [
-    ("ShopmeeUI", "Shopmee UI", "A React storefront with a shopping cart, order history and seller dashboards.",
-     "JavaScript", "React", "#ffd76e", [".###.", "#.#.#", "#####", ".###.", ".#.#."]),
-    ("OperatingSystemHCMUE", "CPU scheduling", "Compare FCFS and Round Robin, then follow each process on a Gantt chart.",
-     "JavaScript", "Vite", "#ffd76e", ["###..", "..###", "##...", "..##.", "....#"]),
-    ("Stage2B-xAiForBehavior-2627", "Classroom video AI", "Match 31 object and relation concepts to 350 classroom clips using CLIP.",
-     "Python", "VideoMAE", "#73b7ff", ["##.##", "#...#", "..#..", "#...#", "##.##"]),
-    ("Flight-Dijkstra", "Flight routes", "Find the shortest route between cities with Dijkstra’s algorithm.",
-     "C#", "WinForms", "#ea8db8", ["...##", "..##.", "####.", "..#..", "##..."]),
+    ("ShopmeeUI","Shopmee UI","A React storefront with a shopping cart, order history and seller dashboards.",
+     "JavaScript","React","bag"),
+    ("OperatingSystemHCMUE","CPU scheduling","Compare FCFS and Round Robin, then follow each process on a Gantt chart.",
+     "JavaScript","Vite","chart"),
+    ("Stage2B-xAiForBehavior-2627","Classroom video AI","Match 31 object and relation concepts to 350 classroom clips using CLIP.",
+     "Python","VideoMAE","video"),
+    ("Flight-Dijkstra","Flight routes","Find the shortest route between cities with Dijkstra’s algorithm.",
+     "C#","WinForms","plane"),
 ]
 
 
 def projects():
-    rng = random.Random(32)
-    strip = heading("Projects")
-    for i in range(40):
-        strip += pixel(183+i*24.7, 26, 24, rng.choice(HEAT[:5]), -5+i*.055)
-    card("projects", 74, "Selected projects", strip)
-    card("projects-sm", 74, "Selected projects", heading("Projects") +
-         "".join(pixel(177+i*25, 26, 24, rng.choice(HEAT[1:5]), -5+i*.055) for i in range(16)), 600)
+    for suffix,w in SIZES:
+        body = path(f"M38 43H{w/2-175}M{w/2+175} 43H{w-38}",stroke=PINK,w=2.5,extra='stroke-dasharray="8 9"')
+        body += center(w/2,54,"Selected projects",32,PAPER,950)
+        body += star(w/2-164,41,.63,-12) + star(w/2+164,41,.63,16)
+        card("projects"+suffix,86,"Selected projects",body,w,"red")
     row(img("projects"))
     links = []
-    for i, (repo, name, description, lang, tag, color, glyph) in enumerate(PROJECTS):
+    for i,(repo,name,description,lang,tag,slug) in enumerate(PROJECTS):
         key = f"project-{i+1}"
-        body = txt(29, 50, name, 26, CREAM, 780) + mosaic(glyph, 472, 29, 18, 41+i)
-        for j, line in enumerate(textwrap.wrap(description, width=35)):
-            body += txt(29, 94+j*28, line, 20, "#efbdc2")
-        body += rect(30, 185, 16, 16, color, 4) + txt(58, 201, lang, 20)
-        offset = 76+len(lang)*12
-        body += rect(offset, 175, len(tag)*11+26, 36, TILE, 7)
-        body += txt(offset+13, 200, tag, 18, ROSE, 650)
-        body += txt(554, 202, "↗", 27, ROSE, 700, "end")
-        card(key, 234, f"{name} · {description} {lang}, {tag}.", body, 588)
-        small = txt(19, 39, name, 21, CREAM, 760)
-        small += txt(271, 38, "↗", 24, ROSE, 750, "end")
-        for j, line in enumerate(textwrap.wrap(description, width=23)):
-            small += txt(19, 77+j*27, line, 18, "#efbdc2")
-        small += rect(19, 197, 13, 13, color, 3) + txt(41, 210, lang, 17)
-        small += txt(273, 210, tag, 17, ROSE, 600, "end")
-        card(key+"-sm", 235, ALT[key], small, 292)
-        links.append(img(key, "49%", URL+"/"+repo))
+        body = circle(60,58,36,PAPER) + symbol(slug,60,58,.7)
+        body += txt(115,68,name,31,WINE,950)
+        body += path("M520 70l27 -27m-24 0h24v24",stroke=RED,w=4)
+        for j,line in enumerate(textwrap.wrap(description,width=46)):
+            body += txt(30,128+j*29,line,22)
+        body += heart(40,203,.63) + txt(62,210,lang,20,INK,900) + txt(554,210,tag,20,MUTED,800,"end")
+        card(key,239,f"{name} · {description} {lang}, {tag}.",body,588)
+        small = txt(19,40,name,22,WINE,950) + path("M251 41l17 -17m-16 0h16v16",stroke=RED,w=3)
+        for j,line in enumerate(textwrap.wrap(description,width=25)):
+            small += txt(19,79+j*26,line,19)
+        small += txt(19,211,lang,18,RED,900) + txt(273,211,tag,18,MUTED,800,"end")
+        card(key+"-sm",235,ALT[key],small,292)
+        links.append(img(key,"49%",URL+"/"+repo))
     row(*links[:2])
     row(*links[2:])
 
 
 def contacts():
-    items = [("github", "GitHub", URL), ("git", "Repositories", URL+"?tab=repositories"),
-             ("gmail", "Email", "mailto:binlun291006@gmail.com")]
-    group = []
-    for slug, title, href in items:
-        body = icon(slug, 170-len(title)*7, 41, 34) + txt(202-len(title)*7, 50, title, 23, CREAM, 720)
-        for i in range(20):
-            body += pixel(22+i*18, 76, 8, HEAT[1+i%4], -5+i*.13, 2)
-        card("link-"+slug, 96, title, body, 392)
-        small = icon(slug, 98, 33, 31) + center(98, 77, title, 21)
-        card("link-"+slug+"-sm", 98, title, small, 196)
-        group.append(img("link-"+slug, "32%", href))
-    row(*group)
-    for name, width, cells in [("footer", 1200, 50), ("footer-sm", 600, 23)]:
-        body = heading('echo "Thanks for visiting!"', True)
-        body += rect(451, 26, 13, 23, RED, 2, 'class="blink"')
-        step = (width-57)/cells
-        for i in range(cells):
-            body += pixel(30+i*step, 73, step, HEAT[1+(i%24)//6], -5+i*.065)
-        card(name, 122, "Thanks for visiting!", body, width)
+    items = [("github","GitHub",URL), ("git","Repositories",URL+"?tab=repositories"),
+             ("gmail","Email","mailto:binlun291006@gmail.com")]
+    group_links = []
+    for slug,title,href in items:
+        cx = 173-len(title)*6.1
+        body = icon(slug,cx,44,33,PAPER) + txt(cx+31,53,title,25,PAPER,900)
+        card("link-"+slug,88,title,body,392,"red")
+        small = icon(slug,98,33,31,PAPER) + center(98,77,title,22,PAPER,900)
+        card("link-"+slug+"-sm",98,title,small,196,"red")
+        group_links.append(img("link-"+slug,"32%",href))
+    row(*group_links)
+    for suffix,w in SIZES:
+        body = center(w/2,81,"Thanks for visiting!",44,RED,400,
+                      'class="script" stroke="#fff9f2" stroke-width="8"')
+        body += heart(w/2-224,62,1.14,RED,-15,PAPER) + heart(w/2+226,62,1.14,RED,15,PAPER)
+        if not suffix:
+            body += envelope(127,68,.73,-8) + envelope(w-127,68,.73,8)
+            body += star(201,34,.6,16) + star(w-201,34,.6,-16)
+        card("footer"+suffix,130,"Thanks for visiting!",body,w,"pink")
     row(img("footer"))
 
 

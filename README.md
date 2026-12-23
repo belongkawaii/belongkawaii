@@ -1,15 +1,15 @@
 <!-- Built by profile/render.py. See profile/BUILD.md for editing instructions. -->
 
 <p align="center">
-<picture><source media="(max-width: 600px)" srcset="profile/cards/header-sm.svg"><img src="profile/cards/header.svg" width="100%" alt="Nguyễn Hoàng Long (@belongkawaii) · IT student in Việt Nam. Animated portrait of Itsuki Nakano."></picture>
+<picture><source media="(max-width: 600px)" srcset="profile/cards/header-sm.svg"><img src="profile/cards/header.svg" width="100%" alt="Hi, I’m Nguyễn Hoàng Long (@belongkawaii), an IT student in Việt Nam. Itsuki Nakano in a pink postcard."></picture>
 </p>
 
 <p align="center">
-<picture><source media="(max-width: 600px)" srcset="profile/cards/intro-sm.svg"><img src="profile/cards/intro.svg" width="100%" alt="I build web apps with React and Laravel. My latest Python project uses CLIP to spot objects and relationships in classroom videos."></picture>
+<picture><source media="(max-width: 600px)" srcset="profile/cards/intro-sm.svg"><img src="profile/cards/intro.svg" width="100%" alt="I build web apps with React and Laravel. In my latest Python project, I use CLIP to identify objects and relationships in classroom videos."></picture>
 </p>
 
 <p align="center">
-<picture><source media="(max-width: 600px)" srcset="profile/cards/about-sm.svg"><img src="profile/cards/about.svg" width="100%" alt="Project history. Dec 2026 – Simulated FCFS and Round Robin scheduling in React. Nov 2026 – Matched 31 concepts to classroom videos with CLIP. Jun 2026 – Built the Laravel API for Shopmee. Dec 2025 – Mapped flight routes with Dijkstra’s algorithm. Apr 2025 – Joined GitHub."></picture>
+<picture><source media="(max-width: 600px)" srcset="profile/cards/about-sm.svg"><img src="profile/cards/about.svg" width="100%" alt="My journey. Dec 2026 – Simulated FCFS and Round Robin scheduling in React. Nov 2026 – Matched 31 concepts to classroom videos with CLIP. Jun 2026 – Built the Laravel API for Shopmee. Dec 2025 – Mapped flight routes with Dijkstra’s algorithm. Apr 2025 – Joined GitHub"></picture>
 </p>
 
 <p align="center">
@@ -21,7 +21,7 @@
 </p>
 
 <p align="center">
-<a href="https://github.com/belongkawaii/Shopmee/blob/main/app/Services/OrderService.php"><picture><source media="(max-width: 600px)" srcset="profile/cards/checkout-sm.svg"><img src="profile/cards/checkout.svg" width="100%" alt="Shopmee checkout. Select two of three items at checkout. The third stays in the cart for later. Each order item stores its unit price. A later price change leaves the receipt intact. If a database write fails, Laravel rolls back the order, stock updates and cart changes."></picture></a>
+<a href="https://github.com/belongkawaii/Shopmee/blob/main/app/Services/OrderService.php"><picture><source media="(max-width: 600px)" srcset="profile/cards/checkout-sm.svg"><img src="profile/cards/checkout.svg" width="100%" alt="Shopmee checkout. Buy two of three items and the third stays in the cart for later. Each order item records its unit price, so a later change leaves the receipt intact. If a write fails, Laravel rolls back the order, stock updates and cart changes."></picture></a>
 </p>
 
 <p align="center">

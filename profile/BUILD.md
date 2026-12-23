@@ -14,7 +14,8 @@ python -B profile/render.py
 python -B profile/render.py --refresh
 ```
 
-- Đổi ảnh bằng cách thay `profile/assets/itsuki.gif`. Hàm `header()` đặt GIF trong khung vuông. Khi đổi tỉ lệ ảnh, chỉnh tọa độ và kích thước thẻ `image` trong hàm này.
+- Đổi ảnh bằng cách thay `profile/assets/itsuki.gif`. Hàm `portrait()` trong `render.py` đặt GIF vào khung ảnh. Khi đổi tỉ lệ ảnh, chỉnh tọa độ và kích thước thẻ `image` trong hàm này.
+- Để chỉnh giao diện bưu thiếp hồng đỏ, mở `profile/theme.py`. Bảng màu ở đầu tệp, các dải màu và hoa văn nằm trong `DEFS`. Hàm `header()` trong `profile/render.py` sắp xếp ảnh, chữ và họa tiết trên bìa.
 - Sửa giới thiệu và lịch sử trong `bio()`. Sửa danh sách công nghệ ở `STACK`, các dự án ở `PROJECTS` và liên hệ ở `contacts()`.
 - `shopmee()` và `details()` mô tả [Shopmee](https://github.com/belongkawaii/Shopmee) và [quy trình đặt hàng](https://github.com/belongkawaii/Shopmee/blob/main/app/Services/OrderService.php).
 - Các tệp có đuôi `-sm.svg` dành cho màn hình rộng tối đa 600 px. Phông chữ, biểu tượng và ảnh nằm trong từng SVG nên GitHub có thể tải trực tiếp.
@@ -31,5 +32,5 @@ Nếu GitHub thay đổi cấu trúc lịch hoặc tạm giới hạn API, workf
 
 - Bố cục lấy cảm hứng từ [tinhvn26](https://github.com/tinhvn26). Mã tạo thẻ được viết riêng cho hồ sơ này.
 - GIF Itsuki Nakano do chủ hồ sơ cung cấp.
-- [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) qua Fontsource, giấy phép [SIL Open Font License](assets/OFL.txt).
+- [Nunito](https://github.com/googlefonts/nunito) và [Pacifico](https://github.com/googlefonts/Pacifico) qua Fontsource, giấy phép [Nunito](assets/nunito-OFL.txt) và [Pacifico](assets/pacifico-OFL.txt).
 - [Simple Icons 13.21.0](https://github.com/simple-icons/simple-icons/tree/13.21.0), giấy phép [CC0](assets/CC0.md). Các nhãn hiệu thuộc về chủ sở hữu tương ứng.
