@@ -25,12 +25,12 @@
 </p>
 
 <p align="center">
-<a href="https://github.com/belongkawaii?tab=overview" title="See my GitHub overview"><picture><source media="(max-width: 600px)" srcset="profile/cards/stats-sm.svg"><img src="profile/cards/stats.svg" width="49%" alt="Public GitHub activity · 127 Commits, 11 PRs, 4 Issues, 5 Stars, 13 Repos"></picture></a>
+<a href="https://github.com/belongkawaii?tab=overview" title="See my GitHub overview"><picture><source media="(max-width: 600px)" srcset="profile/cards/stats-sm.svg"><img src="profile/cards/stats.svg" width="49%" alt="Public GitHub activity · 131 Commits, 12 PRs, 4 Issues, 5 Stars, 13 Repos"></picture></a>
 <a href="https://github.com/belongkawaii?tab=repositories" title="Browse my repositories"><picture><source media="(max-width: 600px)" srcset="profile/cards/languages-sm.svg"><img src="profile/cards/languages.svg" width="49%" alt="Languages in public projects by bytes. HTML 67%. PHP 10%. JavaScript 7%. C# 6%. Python 4%. CSS 3%. Other 3%."></picture></a>
 </p>
 
 <p align="center">
-<a href="https://github.com/belongkawaii?tab=overview" title="View my contribution history"><picture><source media="(max-width: 600px)" srcset="profile/cards/calendar-sm.svg"><img src="profile/cards/calendar.svg" width="100%" alt="21 Dec 2025 – 24 Dec 2026. 106 contributions on 36 days. Longest streak of 4 days."></picture></a>
+<a href="https://github.com/belongkawaii?tab=overview" title="View my contribution history"><picture><source media="(max-width: 600px)" srcset="profile/cards/calendar-sm.svg"><img src="profile/cards/calendar.svg" width="100%" alt="21 Dec 2025 – 25 Dec 2026. 111 contributions on 39 days. Longest streak of 6 days."></picture></a>
 </p>
 
 <p align="center">
