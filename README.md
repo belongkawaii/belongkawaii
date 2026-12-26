@@ -30,7 +30,7 @@
 </p>
 
 <p align="center">
-<a href="https://github.com/belongkawaii?tab=overview" title="View my contribution history"><picture><source media="(max-width: 600px)" srcset="profile/cards/calendar-sm.svg"><img src="profile/cards/calendar.svg" width="100%" alt="21 Dec 2025 – 25 Dec 2026. 111 contributions on 39 days. Longest streak of 6 days."></picture></a>
+<a href="https://github.com/belongkawaii?tab=overview" title="View my contribution history"><picture><source media="(max-width: 600px)" srcset="profile/cards/calendar-sm.svg"><img src="profile/cards/calendar.svg" width="100%" alt="21 Dec 2025 – 26 Dec 2026. 111 contributions on 39 days. Longest streak of 6 days."></picture></a>
 </p>
 
 <p align="center">
